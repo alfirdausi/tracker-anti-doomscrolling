@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracker Anti-Doomscrolling</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}main{max-width:560px;margin:auto}h1{font-size:28px}.card{background:#1e293b;border-radius:16px;padding:18px;margin:14px 0}button{background:#22c55e;border:0;padding:12px 16px;border-radius:10px;font-weight:700;margin:4px;cursor:pointer}.bad{background:#ef4444;color:white}.big{font-size:42px;font-weight:800}</style></head>
+<body><main><h1>Tracker Anti-Doomscrolling</h1><p>Blok tanpa HP: 04.00–12.00, 13.00–17.00, 19.00–tidur.</p>
+<div class="card"><div>Status sekarang</div><div class="big" id="status">-</div><p id="roast"></p></div>
+<div class="card"><h2>Catat blok ini</h2><button onclick="log('berhasil')">Berhasil</button><button class="bad" onclick="log('kepleset')">Kepleset</button><p id="today"></p></div>
+<div class="card"><h2>Streak hari bersih</h2><div class="big" id="streak">0</div><p>Catat tiap blok. Hari bersih = semua catatan hari itu berhasil.</p></div>
+</main><script>
+const key='anti-doomscrolling-logs';
+const logs=JSON.parse(localStorage.getItem(key)||'[]');
+function block(){const h=new Date().getHours(); if(h>=4&&h<12)return'Pagi 04.00–12.00'; if(h>=13&&h<17)return'Siang 13.00–17.00'; if(h>=19||h<4)return'Malam 19.00–tidur'; return'Slot bebas';}
+function render(){const b=block();document.getElementById('status').textContent=b;document.getElementById('roast').textContent=b==='Slot bebas'?'Slot bebas, tetap jangan kebablasan.':'Woi, jauhkan HP itu. Kerja/belajar, bukan scroll hidup orang.';
+const today=new Date().toISOString().slice(0,10);const t=logs.filter(x=>x.date===today);document.getElementById('today').textContent=t.length?t.map(x=>x.block+': '+x.result).join(' • '):'Belum ada catatan hari ini.';
+let streak=0;for(let i=0;i<365;i++){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);const day=logs.filter(x=>x.date===d);if(day.length&&day.every(x=>x.result==='berhasil'))streak++;else if(i>0)break;}
+document.getElementById('streak').textContent=streak;}
+function log(result){logs.push({date:new Date().toISOString().slice(0,10),block:block(),result,at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(logs));render();}
+render();setInterval(render,60000);
+</script></body></html>
